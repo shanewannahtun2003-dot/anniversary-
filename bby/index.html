@@ -1,0 +1,450 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five bouquets for you</title>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #06070d;
+    color: #faf4ef;
+    font-family: Georgia, serif;
+  }
+
+  /* The checked radio stores the current palette. */
+  .palette {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .scene {
+    --petal: #7b91ff;
+    --accent: #ac9aff;
+    --light: #e0e7ff;
+    --leaf: #74bba4;
+    --paper: #8491b5;
+
+    position: relative;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    align-content: center;
+    justify-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    background:
+      radial-gradient(circle at 18% 27%, #a7b4dc70 0 1px, transparent 2px),
+      radial-gradient(circle at 83% 19%, #a7b4dc80 0 1px, transparent 2px),
+      radial-gradient(circle at 78% 68%, #a7b4dc50 0 1px, transparent 2px),
+      radial-gradient(circle at 20% 77%, #a7b4dc50 0 1px, transparent 2px),
+      radial-gradient(ellipse at center, #121426, #06070d 70%);
+  }
+
+  #rose:checked ~ .scene {
+    --petal: #ff80ae;
+    --accent: #ffad99;
+    --light: #ffe4e9;
+    --leaf: #8cc6a6;
+    --paper: #b58c9c;
+  }
+
+  #gold:checked ~ .scene {
+    --petal: #ffc06b;
+    --accent: #ff916d;
+    --light: #fff0bc;
+    --leaf: #aebd78;
+    --paper: #b39c79;
+  }
+
+  #lilac:checked ~ .scene {
+    --petal: #c09aff;
+    --accent: #f697ed;
+    --light: #efe0ff;
+    --leaf: #99b6aa;
+    --paper: #a390ba;
+  }
+
+  #mint:checked ~ .scene {
+    --petal: #70e0ba;
+    --accent: #86c8ff;
+    --light: #dffff1;
+    --leaf: #80bc94;
+    --paper: #79a9a1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4.5vw, 2.65rem);
+    font-weight: normal;
+  }
+
+  h1 em, .names { color: var(--light); }
+
+  .stage {
+    width: min(100%, 65svh, 32rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    perspective: 62rem;
+  }
+
+  @property --turn {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+
+  .bouquet {
+    --turn: 0deg;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--turn));
+    animation: spin 19s linear infinite;
+  }
+
+  @keyframes spin {
+    from { --turn: 0deg; }
+    to   { --turn: 360deg; }
+  }
+
+  /* Each stem leans outward from the center at its own angle. */
+  .stem {
+    position: absolute;
+    bottom: 26%;
+    left: 50%;
+    width: 0;
+    height: var(--height);
+    transform-origin: bottom;
+    transform-style: preserve-3d;
+    transform: rotateY(var(--az)) rotateZ(var(--lean));
+  }
+
+  .stem::before, .stem::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 -.23cqw;
+    width: .46cqw;
+    background: repeating-linear-gradient(
+      var(--leaf) 0 1px,
+      transparent 2px 4px
+    );
+  }
+
+  .stem::after { transform: rotateY(90deg); }
+
+  /* Turn each ASCII face toward the viewer as it travels around the center. */
+  .face {
+    position: absolute;
+    left: 0;
+    top: var(--along, 0%);
+    transform-style: preserve-3d;
+    transform:
+      rotateZ(calc(0deg - var(--lean)))
+      rotateY(calc(0deg - var(--az) - var(--turn) + 20deg * sin(var(--turn) + var(--az))));
+  }
+
+  .art {
+    position: absolute;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    transform: translate3d(-50%, -50%, var(--z, 0px)) rotate(var(--tilt, 0deg));
+    margin: 0;
+    color: var(--petal);
+    font: 700 var(--size, 2.2cqw) / .85 ui-monospace, monospace;
+    white-space: pre;
+    text-align: left;
+    text-shadow: 0 0 .65em currentColor;
+    transition: color .4s;
+  }
+
+  .art::before { display: block; }
+
+  .blossom::before {
+    content:
+      "      .x%##%x.\A"
+      "  .o. o%#OO#%o .o.\A"
+      " .%#%xo#OooO#ox%#%.\A"
+      " :#OO#%xo..ox%#OO#:\A"
+      "  x#%o+x%%%%x+o%#x\A"
+      " .%#o+%##@@##%+o#%.\A"
+      " x#Oo%x%####%x%oO#x\A"
+      "  o%#xo+x##x+ox#%o\A"
+      "   .o%##%oo%##%o.\A"
+      "      'x%##%x'";
+  }
+
+  .blossom::after, .daisy::after {
+    position: absolute;
+    top: 51%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--light);
+    content: '@@';
+  }
+
+  .daisy { color: var(--light); }
+
+  .daisy::before {
+    content:
+      "    .o. .o.\A"
+      "  .x%#x x#%x.\A"
+      " o%#%ox+x o#%o\A"
+      "  '%#xo+ox#%'\A"
+      " o%#%ox+x o#%o\A"
+      "  'x#%x x%#x'\A"
+      "    'o' 'o'";
+  }
+
+  .daisy::after {
+    color: var(--accent);
+    content: '+';
+  }
+
+  .accent { color: var(--accent); }
+
+  .leaf {
+    color: var(--leaf);
+    font-weight: normal;
+  }
+
+  .leaf::before {
+    content:
+      "    ..::++xx\A"
+      "  .:+xx%%xx'\A"
+      ".:+x%%%xx'\A"
+      "'::++::'";
+  }
+
+  .wrap, .ribbon {
+    transform:
+      translate(-50%, -50%)
+      rotateY(calc(0deg - var(--turn)))
+      translateZ(var(--z));
+  }
+
+  .wrap {
+    color: var(--paper);
+    font-weight: normal;
+  }
+
+  .wrap::before {
+    content:
+      "\\:: .  .  .  .  .  .  .  .  .  .  . ::/\A"
+      " \\::: .  .  .  .  .  .  .  .  .  .:::/\A"
+      "  \\:::: .  .  .  .  .  .  .  .  ::::/\A"
+      "   \\::::: .  .  .  .  .  .  . :::::/\A"
+      "    \\:::::: .  .  .  .  .  .::::::/\A"
+      "     \\::::::: .  .  .  .  :::::::/\A"
+      "      \\:::::::: .  .  . ::::::::/\A"
+      "       \\::::::::: .  .:::::::::/\A"
+      "        \\:::::::::: ::::::::::/\A"
+      "         \\::::::::: :::::::::/\A"
+      "          \\:::::::: ::::::::/\A"
+      "           \\::::::: :::::::/\A"
+      "            \\:::::: ::::::/\A"
+      "             \\::::: :::::/\A"
+      "              \\:::: ::::/\A"
+      "               \\::: :::/\A"
+      "                '-----'";
+  }
+
+  .ribbon { color: var(--accent); }
+
+  .ribbon::before {
+    content:
+      " .xo.   .ox.\A"
+      "x%##%x+x%##%x\A"
+      " 'oxo'+'oxo'\A"
+      "     / \\\A"
+      "    /   \\";
+  }
+
+  .names {
+    margin: 0;
+    font-size: 1.2rem;
+    font-style: italic;
+  }
+
+  .hint {
+    margin: .45rem 0 0;
+    color: #b4b8cb;
+    font: .75rem / 1.5 ui-monospace, monospace;
+  }
+
+  /* The visible label covers the screen and selects the next palette. */
+  .name, .next, .keys { display: none; }
+
+  .next {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  #navy:checked ~ .scene :is(.navy, [for="rose"]),
+  #rose:checked ~ .scene :is(.rose, [for="gold"]),
+  #gold:checked ~ .scene :is(.gold, [for="lilac"]),
+  #lilac:checked ~ .scene :is(.lilac, [for="mint"]),
+  #mint:checked ~ .scene :is(.mint, [for="navy"]) {
+    display: block;
+  }
+
+  .palette:focus-visible ~ .scene .hint {
+    outline: 1px solid var(--light);
+    outline-offset: 5px;
+    border-radius: 3px;
+  }
+
+  .palette:focus-visible ~ .scene .tap { display: none; }
+  .palette:focus-visible ~ .scene .keys { display: inline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bouquet { animation: none; }
+    .art { transition: none; }
+  }
+</style>
+</head>
+
+<body>
+<main>
+  <input class="palette" type="radio" name="palette" id="navy" aria-label="Midnight Blue" checked>
+  <input class="palette" type="radio" name="palette" id="rose" aria-label="Rosewater">
+  <input class="palette" type="radio" name="palette" id="gold" aria-label="Golden Hour">
+  <input class="palette" type="radio" name="palette" id="lilac" aria-label="Lilac Moon">
+  <input class="palette" type="radio" name="palette" id="mint" aria-label="Mint Garden">
+
+  <section class="scene" aria-labelledby="title">
+    <h1 id="title">Five bouquets <em>for you</em></h1>
+
+    <div class="stage" role="img" aria-label="A bouquet of glowing ASCII flowers">
+      <div class="bouquet">
+        <span class="stem" style="--az:280deg; --lean:8deg; --height:56%">
+          <span class="face"><span class="art blossom" style="--size:3.25cqw"></span></span>
+        </span>
+
+        <span class="stem" style="--az:3deg; --lean:42deg; --height:45%">
+          <span class="face"><span class="art blossom" style="--size:2.75cqw; --tilt:9deg"></span></span>
+          <span class="face" style="--along:54%"><span class="art leaf" style="--tilt:-28deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:93deg; --lean:43deg; --height:49%">
+          <span class="face"><span class="art blossom" style="--size:2.45cqw; --tilt:7deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:168deg; --lean:43deg; --height:43%">
+          <span class="face"><span class="art blossom accent" style="--size:2.7cqw; --tilt:-13deg"></span></span>
+          <span class="face" style="--along:48%"><span class="art leaf" style="--tilt:192deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:270deg; --lean:53deg; --height:36%">
+          <span class="face"><span class="art blossom accent" style="--size:2.2cqw; --tilt:8deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:47deg; --lean:34deg; --height:55%">
+          <span class="face"><span class="art daisy" style="--size:2.2cqw; --tilt:13deg"></span></span>
+          <span class="face" style="--along:60%"><span class="art leaf" style="--tilt:-40deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:140deg; --lean:35deg; --height:57%">
+          <span class="face"><span class="art daisy" style="--size:2.35cqw; --tilt:-16deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:216deg; --lean:56deg; --height:40%">
+          <span class="face"><span class="art daisy" style="--size:1.85cqw; --tilt:12deg"></span></span>
+          <span class="face" style="--along:42%"><span class="art leaf" style="--tilt:183deg"></span></span>
+        </span>
+
+        <span class="stem" style="--az:323deg; --lean:58deg; --height:39%">
+          <span class="face"><span class="art daisy" style="--size:2.05cqw; --tilt:-12deg"></span></span>
+        </span>
+
+        <span class="art wrap" style="--y:79%; --z:14cqw; --size:2.45cqw"></span>
+        <span class="art ribbon" style="--y:83%; --z:16cqw; --size:2.35cqw"></span>
+      </div>
+    </div>
+
+    <div>
+      <p class="names">
+        <span class="name navy">Midnight Blue</span>
+        <span class="name rose">Rosewater</span>
+        <span class="name gold">Golden Hour</span>
+        <span class="name lilac">Lilac Moon</span>
+        <span class="name mint">Mint Garden</span>
+      </p>
+
+      <p class="hint">
+        <span class="tap">Tap anywhere to change the colors</span>
+        <span class="keys">Use ← and → to change the colors</span>
+      </p>
+    </div>
+
+    <label class="next" for="rose" aria-hidden="true"></label>
+    <label class="next" for="gold" aria-hidden="true"></label>
+    <label class="next" for="lilac" aria-hidden="true"></label>
+    <label class="next" for="mint" aria-hidden="true"></label>
+    <label class="next" for="navy" aria-hidden="true"></label>
+  </section>
+
+  <section aria-labelledby="letter-title" style="
+    padding: 4rem 1.25rem;
+    background: radial-gradient(ellipse at top, #25192d, #06070d 75%);
+  ">
+    <div style="
+      max-width: 35rem;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 5vw, 2.75rem);
+      border: 1px solid #5e4569;
+      border-radius: 1.25rem;
+      background: #17111f;
+      color: #f8eaf3;
+      font-size: 1.1rem;
+      line-height: 1.7;
+    ">
+      <h2 id="letter-title" style="
+        margin: 0 0 1.25rem;
+        color: #ffc5dd;
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        font-weight: normal;
+        line-height: 1.2;
+      ">Happy five months, bby ♡</h2>
+
+      <p>
+        I love you so much, bby. Thank you for listening to me and
+        understanding me, even when I have a hard time finding the
+        right words. Thank you for being patient with me and for
+        staying by my side on the hard days, too. It means more to me
+        than I say out loud.
+      </p>
+
+      <p>
+        I love the little things about us. I love how even an ordinary
+        day feels better when I get to talk to you. I'm really happy
+        I got to spend these last five months loving you, and I'm
+        excited for all the little moments we still get to have.
+      </p>
+
+      <p>
+        I made you five bouquets for our five months anni. You can come back and pick a new favorite whenever
+        you want. Happy anniversary, my love.
+      </p>
+
+      <p style="margin-bottom: 0; color: #ffc5dd;">
+        Love you always,<br>
+        Koko&lt;3
+      </p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
+```

@@ -1,0 +1,50 @@
+@property --turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.bouquet {
+  --turn: 0deg;
+  transform: rotateY(var(--turn));
+}
+
+@keyframes spin {
+  from { --turn: 0deg; }
+  to   { --turn: 360deg; }
+}
+
+/* Lean each stem outward at a different angle around the bouquet. */
+.stem {
+  width: 0;
+  background: none;
+  opacity: 1;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--az)) rotateZ(var(--lean));
+}
+
+/* Two crossed strips keep the stem visible as it turns. */
+.stem::before, .stem::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -.23cqw;
+  width: .46cqw;
+  background: repeating-linear-gradient(var(--leaf) 0 1px, transparent 2px 4px);
+}
+
+.stem::after { transform: rotateY(90deg); }
+
+/* Keep the text readable while each flower moves around the center. */
+.face {
+  position: absolute;
+  left: 0;
+  top: var(--along, 0%);
+  transform-style: preserve-3d;
+  transform:
+    rotateZ(calc(0deg - var(--lean)))
+    rotateY(calc(0deg - var(--az) - var(--turn) + 20deg * sin(var(--turn) + var(--az))));
+}
+
+.wrap, .ribbon {
+  transform: translate(-50%, -50%) rotateY(calc(0deg - var(--turn))) translateZ(var(--z));
+}
